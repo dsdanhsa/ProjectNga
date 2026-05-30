@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập - Nga Rubber System</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body class="rubber-theme">
+    <div class="login-wrapper">
+        <div class="rubber-card">
+            <div class="brand-box">
+                <div class="rubber-logo">N</div>
+                <h1>NGA RUBBER AI</h1>
+                <p>Hệ thống giám sát chất lượng sản phẩm</p>
+            </div>
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                {% endif %}
+
+                <div class="input-group">
+                    <label>Tên đăng nhập</label>
+                    <input type="text" name="username" required placeholder="Nhập username...">
+                </div>
+                <div class="input-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" name="password" required placeholder="••••••••">
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="error-text">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <button type="submit" class="btn-stretch">ĐĂNG NHẬP HỆ THỐNG</button>
+            </form>
+            <p class="footer-link">Chưa có tài khoản? <a href="{% url 'register' %}">Đăng ký mới</a></p>
+        </div>
+    </div>
+</body>
+</html>

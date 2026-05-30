@@ -1,0 +1,253 @@
+<!-- ============================= -->
+<!-- core/templates/core/home.html -->
+<!-- ============================= -->
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Nga Rubber AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+</head>
+
+<body class="dashboard">
+
+<aside class="sidebar">
+
+    <div class="sidebar-header">
+        <div class="mini-logo">N</div>
+        <span>NGA RUBBER</span>
+    </div>
+
+    <nav class="menu">
+
+        <a href="#"
+           class="nav-item active">
+
+            <i class="fas fa-chart-line"></i>
+            Dashboard
+        </a>
+
+        <a href="#ai-module"
+           class="nav-item">
+
+            <i class="fas fa-robot"></i>
+            AI Detect
+        </a>
+
+        <a href="{% url 'logout' %}"
+           class="nav-item"
+           style="color:red;">
+
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </a>
+
+    </nav>
+
+</aside>
+
+<main class="content-area">
+
+    <div class="top-bar">
+
+        <h2>
+            Xin chào {{ user.username }} 👋
+        </h2>
+
+        <div id="real-time-clock"></div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- STATS -->
+    <!-- ========================= -->
+
+    <div class="grid-stats">
+
+        <div class="card">
+            <p>Tổng lượt scan</p>
+            <h3>{{ total_scan }}</h3>
+        </div>
+
+        <div class="card">
+            <p>PASS</p>
+            <h3>{{ total_pass }}</h3>
+        </div>
+
+        <div class="card">
+            <p>FAIL</p>
+            <h3>{{ total_fail }}</h3>
+        </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- AI -->
+    <!-- ========================= -->
+
+    <div id="ai-module"
+         class="table-container">
+
+        <h3>
+            <i class="fas fa-microscope"></i>
+            AI Detect
+        </h3>
+
+        <div class="filter-group">
+
+            <input type="file"
+                   id="ai-file"
+                   hidden
+                   accept="image/*,video/*">
+
+            <button class="btn-search"
+                    onclick="document.getElementById('ai-file').click()">
+
+                <i class="fas fa-upload"></i>
+                Upload
+            </button>
+
+            <button class="btn-search"
+                    id="btn-process">
+
+                <i class="fas fa-play"></i>
+                Detect
+            </button>
+
+        </div>
+
+        <!-- RESULT -->
+
+        <div id="result-area"
+             style="display:none; margin-top:20px;">
+
+            <div class="ai-grid">
+
+                <div class="media-display">
+
+                    <img id="res-img"
+                         style="display:none; max-width:100%;">
+
+                    <video id="res-vid"
+                           controls
+                           style="display:none; max-width:100%;">
+                    </video>
+
+                </div>
+
+                <div class="analysis-text">
+
+                    <h4>Kết quả AI</h4>
+
+                    <div id="status-box"></div>
+
+                    <p id="gemini-text"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- HISTORY -->
+    <!-- ========================= -->
+
+    <div class="table-container"
+         style="margin-top:30px;">
+
+        <h3>
+            <i class="fas fa-history"></i>
+            History
+        </h3>
+
+        <table class="history-table">
+
+            <thead>
+
+            <tr>
+
+                <th>File</th>
+
+                <th>Status</th>
+
+                <th>Error</th>
+
+                <th>Confidence</th>
+
+                <th>Time</th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for item in history %}
+
+            <tr>
+
+                <td>
+                    {{ item.file_type }}
+                </td>
+
+                <td>
+
+                    {% if item.final_status == "PASS" %}
+
+                    <span class="pass-badge">
+                        PASS
+                    </span>
+
+                    {% else %}
+
+                    <span class="fail-badge">
+                        FAIL
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+                    {{ item.total_errors }}
+                </td>
+
+                <td>
+                    {{ item.confidence }}%
+                </td>
+
+                <td>
+                    {{ item.created_at }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+<script src="{% static 'js/script.js' %}"></script>
+
+</body>
+
+</html>

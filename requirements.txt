@@ -1,0 +1,8 @@
+ultralytics
+onnx
+onnxruntime
+opencv-python
+joblib
+scikit-learn
+google-colab-shell
+google-generativeai
