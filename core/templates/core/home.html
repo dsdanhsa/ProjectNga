@@ -31,7 +31,6 @@
             <div class="user-profile"><span>Welcome, {{ user.username }}</span></div>
         </div>
 
-        <!-- ── Stat cards ── -->
         <div class="grid-stats">
             <div class="card pulse">
                 <p>Total Scans</p>
@@ -54,7 +53,6 @@
                     <h3 style="margin:0;"><i class="fas fa-history"></i> Recent QA History</h3>
                 </div>
 
-                <!-- ── Filters ── -->
                 <div class="table-header">
                     <div class="filter-group">
                         <div class="input-date-wrapper">
@@ -87,7 +85,6 @@
                     </div>
                 </div>
 
-                <!-- ── Toolbar ── -->
                 <div id="export-toolbar" style="
                     display:flex;align-items:center;gap:12px;
                     margin-bottom:12px;padding:10px 14px;
@@ -107,7 +104,6 @@
                     </button>
                 </div>
 
-                <!-- ── Table ── -->
                 <div style="overflow-x:auto;">
                     <table style="width:100%;border-collapse:collapse;text-align:left;">
                         <thead>
@@ -124,7 +120,8 @@
                         <tbody id="history-table-body">
                             {% for item in history %}
                             <tr class="data-row"
-                                data-id="{{ item.id }}"
+                                data-index="row-idx-{{ forloop.counter }}"
+                                data-raw-token="{{ item.id }}"
                                 data-product-id="{{ item.product_id }}"
                                 data-date="{{ item.created_at|date:'Y-m-d' }}"
                                 data-result="{{ item.final_status }}"
@@ -141,7 +138,6 @@
                                     <input type="checkbox" class="row-checkbox"
                                            style="width:16px;height:16px;cursor:pointer;">
                                 </td>
-                                <!-- product_id hiển thị; db id ẩn trong data-id -->
                                 <td style="padding:12px;color:#f39c12;font-weight:700;">
                                     #{{ item.product_id }}
                                 </td>
@@ -170,6 +166,18 @@
         </div>
     </main>
 
+    <script>
+        (function() {
+            var rows = document.querySelectorAll('#history-table-body tr.data-row');
+            rows.forEach(function(row) {
+                var rawId = row.getAttribute('data-raw-token');
+                if (rawId) {
+                    row.setAttribute('data-ref-token', btoa(rawId));
+                    row.removeAttribute('data-raw-token');
+                }
+            });
+        })();
+    </script>
     <script src="{% static 'js/scripts.js' %}"></script>
 </body>
 </html>

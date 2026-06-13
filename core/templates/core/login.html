@@ -1,9 +1,9 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Đăng nhập - Nga Rubber System</title>
+    <title>Login - Nga Rubber System</title>
     <link rel="stylesheet" href="{% static 'css/login.css' %}">
 </head>
 <body class="rubber-theme">
@@ -12,7 +12,7 @@
             <div class="brand-box">
                 <div class="rubber-logo">N</div>
                 <h1>NGA RUBBER AI</h1>
-                <p>Hệ thống giám sát chất lượng sản phẩm</p>
+                <p>Product Quality Monitoring System</p>
             </div>
 
             <form method="POST" action="{% url 'login' %}">
@@ -23,11 +23,11 @@
                 {% endif %}
 
                 <div class="input-group">
-                    <label>Tên đăng nhập</label>
-                    <input type="text" name="username" required placeholder="Nhập username...">
+                    <label>Username</label>
+                    <input type="text" name="username" required placeholder="Enter username...">
                 </div>
                 <div class="input-group">
-                    <label>Mật khẩu</label>
+                    <label>Password</label>
                     <input type="password" name="password" required placeholder="••••••••">
                 </div>
 
@@ -37,9 +37,9 @@
                     {% endfor %}
                 {% endif %}
 
-                <button type="submit" class="btn-stretch">ĐĂNG NHẬP HỆ THỐNG</button>
+                <button type="submit" class="btn-stretch">LOG IN</button>
             </form>
-            <p class="footer-link">Chưa có tài khoản? <a href="{% url 'register' %}">Đăng ký mới</a></p>
+            <p class="footer-link">Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
         </div>
     </div>
 </body>

@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>AI Detect - Nga Rubber AI</title>
@@ -16,10 +16,10 @@
         .tab-btn {
             flex: 1;
             padding: 12px 0;
-            border: 1px solid #cbd5e1; /* Viền xám nhạt */
+            border: 1px solid #cbd5e1; /* Light gray border */
             border-radius: 8px;
-            background: #ffffff; /* Nền trắng */
-            color: #64748b; /* Chữ xám */
+            background: #ffffff; /* White background */
+            color: #64748b; /* Gray text */
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -29,9 +29,9 @@
             justify-content: center;
             gap: 8px;
         }
-        /* Tab đang chọn: Xanh đậm chữ trắng */
+        /* Active tab: Dark blue background with white text */
         .tab-btn.active { background: #0284c7; border-color: #0284c7; color: #fff; }
-        /* Tab hover: Nền Diamond Blue */
+        /* Hover tab: Diamond Blue background */
         .tab-btn:hover:not(.active) { border-color: #0284c7; color: #0284c7; background: #e0faff; }
 
         /* ── Panels ── */
@@ -46,10 +46,10 @@
             text-align: center;
             cursor: pointer;
             transition: all .2s;
-            background: #f8fafc; /* Màu nền xám siêu nhạt */
+            background: #f8fafc; /* Ultra light gray background */
             position: relative;
         }
-        .drop-zone:hover, .drop-zone.dragging { border-color: #0284c7; background: #e0faff; } /* Kéo thả sáng màu Diamond Blue */
+        .drop-zone:hover, .drop-zone.dragging { border-color: #0284c7; background: #e0faff; } /* Drag and drop Diamond Blue highlight */
         .drop-zone i { font-size: 38px; color: #0284c7; margin-bottom: 12px; display: block; }
         .drop-zone p { color: #334155; margin: 0 0 6px; font-size: 14px; }
         .drop-zone .file-hint { font-size: 12px; color: #64748b; }
@@ -76,7 +76,7 @@
         /* ══ VIDEO LIVE TAB ═════════════════════════════════ */
         .camera-wrap {
             position: relative;
-            background: #f1f5f9; /* Khung chờ màu xám nhạt */
+            background: #f1f5f9; /* Light gray placeholder frame */
             border-radius: 12px;
             overflow: hidden;
             aspect-ratio: 16/9;
@@ -93,7 +93,7 @@
             display: block;
             transform: scaleX(-1); /* mirror */
         }
-        /* Canvas overlay vẽ bbox lên camera feed */
+        /* Canvas overlay to draw bounding boxes on camera feed */
         #camera-canvas {
             position: absolute;
             inset: 0;
@@ -274,13 +274,13 @@
         .stat-pill { padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; }
         .stat-pill.pass { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
         .stat-pill.fail { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
-        .stat-pill.info { background: #e0faff; color: #0369a1; border: 1px solid #7dd3fc; } /* Info dùng màu Diamond Blue */
+        .stat-pill.info { background: #e0faff; color: #0369a1; border: 1px solid #7dd3fc; } /* Info uses Diamond Blue color */
 
         .analysis-panel h4 { color: #0284c7; margin-top:0; margin-bottom:12px; font-size:15px; font-weight: 700; }
 
         #gemini-text {
             white-space: pre-line; color: #334155; font-size:14px; line-height:1.7;
-            padding:15px; background: #e0faff; border-radius:8px; /* Khung log Diamond Blue */
+            padding:15px; background: #e0faff; border-radius:8px; /* Diamond Blue log box */
             border-left: 4px solid #0284c7; max-height:300px; overflow-y:auto;
         }
     </style>
@@ -323,7 +323,7 @@
                     <input type="file" id="ai-file" accept="image/*">
                     <i class="fas fa-cloud-upload-alt"></i>
                     <p>Drag and drop or click to upload an <strong>image</strong></p>
-<span class="file-hint">Supported file types: JPG, PNG, BMP, WEBP</span>
+                    <span class="file-hint">Supported file types: JPG, PNG, BMP, WEBP</span>
                 </div>
 
                 <div class="file-badge" id="file-badge">
@@ -351,7 +351,7 @@
 
                     <div class="camera-placeholder" id="cam-placeholder">
                         <i class="fas fa-camera"></i>
-                        <p>Click <strong>Turn on camera</strong> to start</p>
+                        <p>Click <strong>Start Camera</strong> to start</p>
                     </div>
 
                     <div class="live-badge" id="live-badge">
@@ -364,25 +364,25 @@
                 </div>
 
                 <div class="camera-controls">
-    <button class="cam-btn start" id="btn-cam-start">
-        <i class="fas fa-play"></i> Start Camera
-    </button>
-    <button class="cam-btn stop" id="btn-cam-stop" disabled>
-        <i class="fas fa-stop"></i> Stop Camera
-    </button>
-    <button class="cam-btn snap" id="btn-snap" disabled>
-        <i class="fas fa-camera"></i> Capture & Scan
-    </button>
-    <button class="cam-btn report" id="btn-report" disabled>
-        <i class="fas fa-file-alt"></i> Export Report
-    </button>
-</div>
+                    <button class="cam-btn start" id="btn-cam-start">
+                        <i class="fas fa-play"></i> Start Camera
+                    </button>
+                    <button class="cam-btn stop" id="btn-cam-stop" disabled>
+                        <i class="fas fa-stop"></i> Stop Camera
+                    </button>
+                    <button class="cam-btn snap" id="btn-snap" disabled>
+                        <i class="fas fa-camera"></i> Capture & Scan
+                    </button>
+                    <button class="cam-btn report" id="btn-report" disabled>
+                        <i class="fas fa-file-alt"></i> Export Report
+                    </button>
+                </div>
 
                 <div class="interval-row">
                     <i class="fas fa-clock"></i>
-                    <span>Tự động quét mỗi</span>
+                    <label>Auto-scan every</label>
                     <select id="auto-interval">
-                        <option value="0">Tắt (thủ công)</option>
+                        <option value="0">Off (Manual)</option>
                         <option value="2000">2 seconds</option>
                         <option value="5000" selected>5 seconds</option>
                         <option value="10000">10 seconds</option>
@@ -392,14 +392,14 @@
                 </div>
 
                 <div class="live-log" id="live-log">
-    <span style="color:#94a3b8;">— Detection log will appear here —</span>
-</div>
+                    <span style="color:#94a3b8;">— Detection log will appear here —</span>
+                </div>
             </div>
 
             <div id="result-area">
                 <div class="result-grid">
                     <div class="media-panel">
-                        <img id="res-img" alt="Kết quả">
+                        <img id="res-img" alt="Result">
                     </div>
                     <div class="analysis-panel">
                         <h4><i class="fas fa-clipboard-list"></i> Inspection Results</h4>
@@ -465,24 +465,24 @@ document.getElementById("btn-process").addEventListener("click", async () => {
     if (!selectedFile) return;
     const btn = document.getElementById("btn-process");
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý…';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading…';
     document.getElementById("result-area").style.display = "none";
-    imgProgress(true, 15, "Đang tải ảnh lên…");
+    imgProgress(true, 15, "Uploading image…");
 
-    const ticker = animateBar("img-fill", "img-label", 75, 400, "Đang phân tích ảnh…");
+    const ticker = animateBar("img-fill", "img-label", 75, 400, "Analyzing image…");
     const fd = new FormData();
     fd.append("file", selectedFile);
     try {
         const resp = await fetch("/api/detect/image/", { method:"POST", headers:{"X-CSRFToken":CSRF}, body:fd });
         clearInterval(ticker);
-        imgProgress(true, 100, "Hoàn tất!");
+        imgProgress(true, 100, "Completed!");
         const data = await resp.json();
         await delay(350); imgProgress(false);
         if (data.status === "success") showResult(data);
-        else alert("Lỗi: " + (data.message || "?"));
+        else alert("Error: " + (data.message || "?"));
     } catch(e) {
         clearInterval(ticker); imgProgress(false);
-        alert("Lỗi kết nối: " + e.message);
+        alert("Connection error: " + e.message);
     } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-search"></i> Execute AI Inspection';
@@ -501,7 +501,7 @@ function imgProgress(show, pct=0, label="") {
 // ═══════════════════════════════════════════════════════════
 let stream       = null;
 let autoTimer    = null;
-let sessionLogs  = [];      // accumulate logs trong phiên camera
+let sessionLogs  = [];      // accumulate logs during camera session
 let fpsTracker   = { count: 0, last: performance.now() };
 let scanRunning  = false;   // prevent overlapping scans
 
@@ -509,7 +509,7 @@ const camFeed    = document.getElementById("camera-feed");
 const camCanvas  = document.getElementById("camera-canvas");
 const ctx        = camCanvas.getContext("2d");
 
-// Bật camera
+// Turn on camera
 document.getElementById("btn-cam-start").addEventListener("click", async () => {
     try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
@@ -527,11 +527,11 @@ document.getElementById("btn-cam-start").addEventListener("click", async () => {
         sessionLogs = [];
         startAutoScan();
     } catch(e) {
-        alert("Không thể mở camera: " + e.message);
+        alert("Unable to open camera: " + e.message);
     }
 });
 
-// Tắt camera
+// Turn off camera
 document.getElementById("btn-cam-stop").addEventListener("click", stopCamera);
 
 function stopCamera() {
@@ -548,22 +548,22 @@ function stopCamera() {
     document.getElementById("btn-snap").disabled      = true;
 }
 
-// Chụp & Quét thủ công
+// Manual Capture & Scan
 document.getElementById("btn-snap").addEventListener("click", () => captureAndScan());
 
 // Interval selector
 document.getElementById("auto-interval").addEventListener("change", () => {
-    if (stream) startAutoScan(); // restart với interval mới
+    if (stream) startAutoScan(); // restart with new interval
 });
 
 function startAutoScan() {
     stopAutoScan();
     const ms = parseInt(document.getElementById("auto-interval").value);
     if (ms === 0) {
-        document.getElementById("auto-status").textContent = "— thủ công";
+        document.getElementById("auto-status").textContent = "— manual";
         return;
     }
-    document.getElementById("auto-status").textContent = `(quét tự động mỗi ${ms/1000}s)`;
+    document.getElementById("auto-status").textContent = `(auto-scanning every ${ms/1000}s)`;
     autoTimer = setInterval(() => captureAndScan(), ms);
 }
 
@@ -572,18 +572,18 @@ function stopAutoScan() {
     document.getElementById("auto-status").textContent = "";
 }
 
-// ── Chụp 1 frame → gửi lên server → vẽ bbox + log ──
+// ── Capture 1 frame → upload to server → draw bbox + log ──
 async function captureAndScan() {
     if (scanRunning || !stream) return;
     scanRunning = true;
 
-    // Resize canvas khớp video
+    // Resize canvas to match video
     const vw = camFeed.videoWidth, vh = camFeed.videoHeight;
     if (!vw || !vh) { scanRunning = false; return; }
     camCanvas.width  = vw;
     camCanvas.height = vh;
 
-    // Chụp frame hiện tại
+    // Capture current frame
     const snapCanvas = document.createElement("canvas");
     snapCanvas.width = vw; snapCanvas.height = vh;
     const sc = snapCanvas.getContext("2d");
@@ -603,7 +603,7 @@ async function captureAndScan() {
         const data = await resp.json();
 
         if (data.status === "success") {
-            // Vẽ kết quả (ảnh đã annotate) lên canvas overlay
+            // Draw annotated image result onto canvas overlay
             const img = new Image();
             img.onload = () => {
                 ctx.clearRect(0, 0, camCanvas.width, camCanvas.height);
@@ -611,12 +611,12 @@ async function captureAndScan() {
             };
             img.src = data.file_url + "?t=" + Date.now();
 
-            // Ghi log
-            const ts = new Date().toLocaleTimeString("vi-VN");
+            // Append log (using international/US time format)
+            const ts = new Date().toLocaleTimeString("en-US");
             const isPass = data.final_status === "PASS";
             appendLog(ts, data.total_objects, data.total_errors, isPass);
 
-            // Tích lũy logs cho báo cáo cuối
+            // Accumulate logs for final session report
             sessionLogs.push({
                 time: ts,
                 total_objects: data.total_objects,
@@ -626,27 +626,27 @@ async function captureAndScan() {
                 file_url:      data.file_url,
             });
 
-            // Cập nhật stat overlay
+            // Update stats overlay
             updateFPS();
             document.getElementById("stat-obj").textContent =
-                data.total_objects + " obj" + (data.total_errors > 0 ? ` | ${data.total_errors} lỗi` : "");
+                data.total_objects + " obj" + (data.total_errors > 0 ? ` | ${data.total_errors} errors` : "");
         }
     } catch(e) {
-        appendLog(new Date().toLocaleTimeString("vi-VN"), 0, 0, false, "Lỗi: " + e.message);
+        appendLog(new Date().toLocaleTimeString("en-US"), 0, 0, false, "Error: " + e.message);
     } finally {
         scanRunning = false;
     }
 }
 
-// Xuất báo cáo phiên
+// Export session report
 document.getElementById("btn-report").addEventListener("click", () => {
     if (sessionLogs.length === 0) {
-        alert("Chưa có dữ liệu quét nào trong phiên này.");
+        alert("No scan data available in this session.");
         return;
     }
     stopCamera();
 
-    // Lấy frame cuối cùng có lỗi, hoặc frame cuối cùng
+    // Get the last frame with an error, or fallback to the last recorded frame
     const last = sessionLogs.find(l => l.final_status === "FAIL") || sessionLogs[sessionLogs.length - 1];
 
     const totalObj = sessionLogs.reduce((a, l) => a + l.total_objects, 0);
@@ -678,14 +678,14 @@ document.getElementById("btn-report").addEventListener("click", () => {
 // ── Live log ──
 function appendLog(ts, obj, err, pass, extra) {
     const log = document.getElementById("live-log");
-    if (log.querySelector("span[style]")) log.innerHTML = ""; // xoá placeholder
+    if (log.querySelector("span[style]")) log.innerHTML = ""; // clear placeholder
 
     const line = document.createElement("div");
     const cls  = extra ? "log-err" : (pass ? "log-ok" : "log-err");
     line.innerHTML =
         `<span class="log-ts">${ts}</span>` +
         `<span class="${cls}">` +
-        (extra || `${pass ? "✔" : "✖"} ${obj} sample | ${err} defect | ${pass ? "PASS" : "FAIL"}`) +
+        (extra || `${pass ? "✔" : "✖"} ${obj} sample${obj > 1 ? 's' : ''} | ${err} defect${err > 1 ? 's' : ''} | ${pass ? "PASS" : "FAIL"}`) +
         `</span>`;
     log.appendChild(line);
     log.scrollTop = log.scrollHeight;
@@ -711,13 +711,16 @@ function showResult(data) {
     img.src = data.file_url + "?t=" + Date.now();
 
     const isPass = data.status === "PASS" || data.final_status === "PASS";
+    const sampleText = data.total_objects > 1 ? "samples" : "sample";
+    const defectText = data.total_errors > 1 ? "defects" : "defect";
+
     document.getElementById("stat-pills").innerHTML =
         `<span class="stat-pill ${isPass ? "pass":"fail"}">
             <i class="fas fa-${isPass?"check":"times"}-circle"></i> ${isPass?"PASS":"FAIL"}
          </span>
-         <span class="stat-pill info"><i class="fas fa-boxes"></i> ${data.total_objects} mẫu</span>
+         <span class="stat-pill info"><i class="fas fa-boxes"></i> ${data.total_objects} ${sampleText}</span>
          <span class="stat-pill ${data.total_errors > 0 ? "fail":"pass"}">
-            <i class="fas fa-exclamation-triangle"></i> ${data.total_errors} lỗi
+            <i class="fas fa-exclamation-triangle"></i> ${data.total_errors} ${defectText}
          </span>`;
 
     document.getElementById("gemini-text").textContent = data.analysis;

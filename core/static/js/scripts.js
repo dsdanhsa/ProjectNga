@@ -1,8 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ══════════════════════════════════════════════════════════
-    // 1. REAL-TIME CLOCK
-    // ══════════════════════════════════════════════════════════
     function updateTime() {
         var clock = document.getElementById('real-time-clock');
         if (clock) clock.innerHTML = '<i class="fas fa-clock"></i> ' + new Date().toLocaleString('en-US');
@@ -10,9 +7,6 @@ document.addEventListener('DOMContentLoaded', function () {
     setInterval(updateTime, 1000);
     updateTime();
 
-    // ══════════════════════════════════════════════════════════
-    // 2. TOAST NOTIFICATION
-    // ══════════════════════════════════════════════════════════
     function showToast(message, type) {
         type = type || 'success';
         var existing = document.getElementById('qa-toast');
@@ -54,9 +48,6 @@ document.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () { if (toast.parentNode) toast.remove(); }, 4500);
     }
 
-    // ══════════════════════════════════════════════════════════
-    // CSRF HELPER
-    // ══════════════════════════════════════════════════════════
     function getCsrf() {
         var el = document.querySelector('[name=csrfmiddlewaretoken]');
         if (el && el.value) return el.value;
@@ -64,9 +55,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return m ? m[1] : '';
     }
 
-    // ══════════════════════════════════════════════════════════
-    // 3. AI DETECTION (legacy unified endpoint)
-    // ══════════════════════════════════════════════════════════
     var fileInput  = document.getElementById('ai-file');
     var btnProcess = document.getElementById('btn-process');
     var resultArea = document.getElementById('result-area');
@@ -138,9 +126,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ══════════════════════════════════════════════════════════
-    // 4. FILTER
-    // ══════════════════════════════════════════════════════════
     var btnFilter = document.getElementById('btn-filter');
     if (btnFilter) {
         btnFilter.addEventListener('click', function (e) {
@@ -199,9 +184,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ══════════════════════════════════════════════════════════
-    // 5. CHECKBOX — SELECT / DESELECT
-    // ══════════════════════════════════════════════════════════
     function updateSelectedCount() {
         var total  = document.querySelectorAll('.row-checkbox:checked').length;
         var el     = document.getElementById('selected-count');
@@ -233,9 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ══════════════════════════════════════════════════════════
-    // 6. EXPORT EXCEL (BẢN ĐÃ FIX LỖI TẢI FILE)
-    // ══════════════════════════════════════════════════════════
     var btnExport = document.getElementById('btn-export-excel');
     if (btnExport) {
         btnExport.addEventListener('click', function () {
@@ -252,8 +231,14 @@ document.addEventListener('DOMContentLoaded', function () {
             var ids = [];
             checked.forEach(function (chk) {
                 var tr = chk.closest('tr');
-                var id = tr ? tr.getAttribute('data-id') : null;
-                if (id) ids.push(id);
+                var token = tr ? tr.getAttribute('data-ref-token') : null;
+                if (token) {
+                    try {
+                        ids.push(atob(token)); // Giải mã ID gửi về máy chủ
+                    } catch (e) {
+                        console.error("Token decoding failed for element:", tr, e);
+                    }
+                }
             });
 
             if (ids.length === 0) {
@@ -329,4 +314,4 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-}); // end DOMContentLoaded
+});
