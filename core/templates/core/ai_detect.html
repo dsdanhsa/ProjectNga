@@ -6,6 +6,284 @@
     <title>AI Detect - Nga Rubber AI</title>
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* ── Tab switcher ── */
+        .detect-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px 0;
+            border: 1px solid #cbd5e1; /* Viền xám nhạt */
+            border-radius: 8px;
+            background: #ffffff; /* Nền trắng */
+            color: #64748b; /* Chữ xám */
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        /* Tab đang chọn: Xanh đậm chữ trắng */
+        .tab-btn.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+        /* Tab hover: Nền Diamond Blue */
+        .tab-btn:hover:not(.active) { border-color: #0284c7; color: #0284c7; background: #e0faff; }
+
+        /* ── Panels ── */
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ══ IMAGE TAB ══════════════════════════════════════ */
+        .drop-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            background: #f8fafc; /* Màu nền xám siêu nhạt */
+            position: relative;
+        }
+        .drop-zone:hover, .drop-zone.dragging { border-color: #0284c7; background: #e0faff; } /* Kéo thả sáng màu Diamond Blue */
+        .drop-zone i { font-size: 38px; color: #0284c7; margin-bottom: 12px; display: block; }
+        .drop-zone p { color: #334155; margin: 0 0 6px; font-size: 14px; }
+        .drop-zone .file-hint { font-size: 12px; color: #64748b; }
+        .drop-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+        .file-badge {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-top: 14px;
+            padding: 10px 14px;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .file-badge.show { display: flex; }
+        .file-badge i { color: #0284c7; font-size: 18px; }
+        .file-badge .fname { flex: 1; color: #0284c7; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .file-badge .fsize { color: #64748b; font-size: 12px; }
+        .file-badge .remove-file { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 16px; padding: 0 4px; transition: color .15s; }
+        .file-badge .remove-file:hover { color: #ef4444; }
+
+        /* ══ VIDEO LIVE TAB ═════════════════════════════════ */
+        .camera-wrap {
+            position: relative;
+            background: #f1f5f9; /* Khung chờ màu xám nhạt */
+            border-radius: 12px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            max-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+        }
+        #camera-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scaleX(-1); /* mirror */
+        }
+        /* Canvas overlay vẽ bbox lên camera feed */
+        #camera-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+            pointer-events: none;
+        }
+
+        .camera-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #444;
+            gap: 12px;
+        }
+        .camera-placeholder i { font-size: 48px; color: #94a3b8; }
+        .camera-placeholder p  { font-size: 13px; margin: 0; color: #64748b; }
+
+        /* Live indicator */
+        .live-badge {
+            display: none;
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 99px;
+            letter-spacing: 1px;
+            align-items: center;
+            gap: 6px;
+        }
+        .live-badge.show { display: flex; }
+        .live-dot {
+            width: 7px; height: 7px;
+            background: #fff;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+        /* FPS / object counter overlay */
+        .camera-stats {
+            display: none;
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 11px;
+            color: #0284c7;
+            font-weight: 700;
+            gap: 12px;
+        }
+        .camera-stats.show { display: flex; }
+
+        /* Camera controls */
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .cam-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 11px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity .2s, transform 0.2s;
+        }
+        .cam-btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .cam-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .cam-btn.start  { background: #10b981; color: #fff; }
+        .cam-btn.stop   { background: #ef4444; color: #fff; }
+        .cam-btn.snap   { background: #0284c7; color: #fff; }
+        .cam-btn.report { background: #8b5cf6; color: #fff; }
+
+        /* Live log ticker */
+        .live-log {
+            margin-top: 14px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 12px;
+            height: 130px;
+            overflow-y: auto;
+            font-size: 12px;
+            font-family: monospace;
+            color: #334155;
+        }
+        .live-log .log-ok   { color: #10b981; }
+        .live-log .log-err  { color: #ef4444; }
+        .live-log .log-ts   { color: #64748b; margin-right: 6px; }
+
+        /* Interval selector */
+        .interval-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .interval-row select {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        /* ══ SHARED RESULT AREA ═════════════════════════════ */
+        .action-btn {
+            width: 100%;
+            margin-top: 18px;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            background: #0284c7;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background .2s;
+        }
+        .action-btn:hover:not(:disabled) { background: #0369a1; }
+        .action-btn:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; }
+
+        .progress-wrap { display: none; margin-top: 16px; }
+        .progress-wrap.show { display: block; }
+        .progress-bar-bg { background: #e2e8f0; border-radius: 99px; height: 6px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#0ea5e9,#0284c7); border-radius: 99px; transition: width .3s; }
+        .progress-label { font-size: 12px; color: #64748b; margin-top: 6px; text-align: center; font-weight: 600; }
+
+        #result-area {
+            display: none;
+            margin-top: 24px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media(max-width:768px){ .result-grid{grid-template-columns:1fr;} }
+
+        .media-panel {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; min-height: 280px;
+        }
+        .media-panel img { max-width:100%; max-height:380px; display:block; }
+
+        .stat-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        .stat-pill { padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+        .stat-pill.pass { background: #d1fae5; color: #065f46; border: 1px solid #34d399; }
+        .stat-pill.fail { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+        .stat-pill.info { background: #e0faff; color: #0369a1; border: 1px solid #7dd3fc; } /* Info dùng màu Diamond Blue */
+
+        .analysis-panel h4 { color: #0284c7; margin-top:0; margin-bottom:12px; font-size:15px; font-weight: 700; }
+
+        #gemini-text {
+            white-space: pre-line; color: #334155; font-size:14px; line-height:1.7;
+            padding:15px; background: #e0faff; border-radius:8px; /* Khung log Diamond Blue */
+            border-left: 4px solid #0284c7; max-height:300px; overflow-y:auto;
+        }
+    </style>
 </head>
 <body class="dashboard">
 
@@ -15,57 +293,457 @@
             <span>NGA RUBBER</span>
         </div>
         <nav class="menu">
-            <a href="{% url 'home' %}" class="nav-item"><i class="fas fa-chart-line"></i> Tổng quan</a>
-            <a href="{% url 'ai_detect_page' %}" class="nav-item active"><i class="fas fa-robot"></i> Image Detect</a>
+            <a href="{% url 'home' %}" class="nav-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+            <a href="{% url 'ai_detect_page' %}" class="nav-item active"><i class="fas fa-robot"></i> AI Detect</a>
         </nav>
         <div class="sidebar-footer">
-            <a href="{% url 'logout' %}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+            <a href="{% url 'logout' %}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </aside>
 
     <main class="content-area">
         <div class="top-bar">
-            <h2>Module AI Phân Tích Hình Ảnh / Video</h2>
+            <h2>AI-Powered Image Analysis & Live Camera Monitoring</h2>
         </div>
 
-        <div class="table-container" style="margin-bottom: 30px;">
-            <div class="filter-group">
-    {% csrf_token %}
-    <input type="file" id="ai-file" hidden accept="image/*,video/*">
+        <div class="table-container">
+            {% csrf_token %}
 
-    <div style="position: relative;">
-        <button class="btn-search" onclick="document.getElementById('ai-file').click()">
-            <i class="fas fa-upload"></i> Nhập file hình ảnh / video
-        </button>
-        <span id="file-name-display" style="color: #f39c12; font-size: 13px; font-weight: bold; display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; white-space: nowrap;">
-        </span>
-    </div>
+            <div class="detect-tabs">
+                <button class="tab-btn active" id="tab-image" onclick="switchTab('image')">
+                    <i class="fas fa-image"></i> Image Recognition
+                </button>
+                <button class="tab-btn" id="tab-video" onclick="switchTab('video')">
+                    <i class="fas fa-video"></i> Real-Time Camera
+                </button>
+            </div>
 
-    <button class="btn-search" id="btn-process" style="background-color: #e67e22;">
-        <i class="fas fa-search"></i> Thực hiện quét AI
+            <div class="tab-panel active" id="panel-image">
+                <div class="drop-zone" id="drop-zone">
+                    <input type="file" id="ai-file" accept="image/*">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Drag and drop or click to upload an <strong>image</strong></p>
+<span class="file-hint">Supported file types: JPG, PNG, BMP, WEBP</span>
+                </div>
+
+                <div class="file-badge" id="file-badge">
+                    <i class="fas fa-image"></i>
+                    <span class="fname" id="badge-name"></span>
+                    <span class="fsize" id="badge-size"></span>
+                    <button class="remove-file" id="btn-remove"><i class="fas fa-times"></i></button>
+                </div>
+
+                <button class="action-btn" id="btn-process" disabled>
+                    <i class="fas fa-search"></i> Execute AI Inspection
+                </button>
+
+                <div class="progress-wrap" id="img-progress">
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" id="img-fill"></div></div>
+                    <p class="progress-label" id="img-label">Loading…</p>
+                </div>
+            </div>
+
+            <div class="tab-panel" id="panel-video">
+
+                <div class="camera-wrap">
+                    <video id="camera-feed" autoplay playsinline muted></video>
+                    <canvas id="camera-canvas"></canvas>
+
+                    <div class="camera-placeholder" id="cam-placeholder">
+                        <i class="fas fa-camera"></i>
+                        <p>Click <strong>Turn on camera</strong> to start</p>
+                    </div>
+
+                    <div class="live-badge" id="live-badge">
+                        <span class="live-dot"></span> LIVE
+                    </div>
+                    <div class="camera-stats" id="cam-stats">
+                        <span id="stat-fps">0 FPS</span>
+                        <span id="stat-obj">0 obj</span>
+                    </div>
+                </div>
+
+                <div class="camera-controls">
+    <button class="cam-btn start" id="btn-cam-start">
+        <i class="fas fa-play"></i> Start Camera
+    </button>
+    <button class="cam-btn stop" id="btn-cam-stop" disabled>
+        <i class="fas fa-stop"></i> Stop Camera
+    </button>
+    <button class="cam-btn snap" id="btn-snap" disabled>
+        <i class="fas fa-camera"></i> Capture & Scan
+    </button>
+    <button class="cam-btn report" id="btn-report" disabled>
+        <i class="fas fa-file-alt"></i> Export Report
     </button>
 </div>
 
-            <!-- Khu vực trả lỗi / xuất kết quả AI -->
-            <div id="result-area" style="display:none; margin-top:20px; padding: 20px; border: 1px solid #333; border-radius: 10px; background: #161616;">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; min-height: 250px;">
+                <div class="interval-row">
+                    <i class="fas fa-clock"></i>
+                    <span>Tự động quét mỗi</span>
+                    <select id="auto-interval">
+                        <option value="0">Tắt (thủ công)</option>
+                        <option value="2000">2 seconds</option>
+                        <option value="5000" selected>5 seconds</option>
+                        <option value="10000">10 seconds</option>
+                        <option value="30000">30 seconds</option>
+                    </select>
+                    <span id="auto-status" style="font-size:12px;"></span>
+                </div>
 
-                    <div class="media-display" style="text-align: center; background: #000; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden; min-height: 300px;">
-                        <img id="res-img" style="display:none; max-width:100%; max-height: 400px; border-radius: 5px;">
-                        <video id="res-vid" controls style="display:none; max-width:100%; max-height: 400px; border-radius: 5px;"></video>
+                <div class="live-log" id="live-log">
+    <span style="color:#94a3b8;">— Detection log will appear here —</span>
+</div>
+            </div>
+
+            <div id="result-area">
+                <div class="result-grid">
+                    <div class="media-panel">
+                        <img id="res-img" alt="Kết quả">
                     </div>
-
-                    <div class="analysis-text">
-                        <h4 style="color: var(--accent); margin-top: 0;"><i class="fas fa-exclamation-circle"></i> Kết quả trả lỗi hệ thống:</h4>
-                        <div id="status-box" style="margin-bottom: 15px;"></div>
-                        <div id="gemini-text" style="white-space: pre-line; color: #ccc; font-size: 15px; line-height: 1.6; padding: 15px; background: #111; border-radius: 5px; border-left: 3px solid #e67e22;"></div>
+                    <div class="analysis-panel">
+                        <h4><i class="fas fa-clipboard-list"></i> Inspection Results</h4>
+                        <div class="stat-pills" id="stat-pills"></div>
+                        <div id="gemini-text"></div>
                     </div>
-
                 </div>
             </div>
+
         </div>
     </main>
 
-    <script src="{% static 'js/ai_detect.js' %}?v=1"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+// CSRF
+// ═══════════════════════════════════════════════════════════
+const CSRF = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || "";
+
+// ═══════════════════════════════════════════════════════════
+// TAB SWITCH
+// ═══════════════════════════════════════════════════════════
+function switchTab(tab) {
+    document.getElementById("tab-image").classList.toggle("active", tab === "image");
+    document.getElementById("tab-video").classList.toggle("active", tab === "video");
+    document.getElementById("panel-image").classList.toggle("active", tab === "image");
+    document.getElementById("panel-video").classList.toggle("active", tab === "video");
+    document.getElementById("result-area").style.display = "none";
+}
+
+// ═══════════════════════════════════════════════════════════
+// ── IMAGE TAB ──────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════
+let selectedFile = null;
+const fileInput = document.getElementById("ai-file");
+const dropZone  = document.getElementById("drop-zone");
+
+fileInput.addEventListener("change", () => handleFile(fileInput.files[0]));
+dropZone.addEventListener("dragover",  e => { e.preventDefault(); dropZone.classList.add("dragging"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+dropZone.addEventListener("drop", e => {
+    e.preventDefault(); dropZone.classList.remove("dragging");
+    handleFile(e.dataTransfer.files[0]);
+});
+
+function handleFile(file) {
+    if (!file) return;
+    selectedFile = file;
+    document.getElementById("badge-name").textContent = file.name;
+    document.getElementById("badge-size").textContent = formatBytes(file.size);
+    document.getElementById("file-badge").classList.add("show");
+    document.getElementById("btn-process").disabled = false;
+    document.getElementById("result-area").style.display = "none";
+}
+
+document.getElementById("btn-remove").addEventListener("click", () => {
+    selectedFile = null; fileInput.value = "";
+    document.getElementById("file-badge").classList.remove("show");
+    document.getElementById("btn-process").disabled = true;
+    document.getElementById("result-area").style.display = "none";
+});
+
+document.getElementById("btn-process").addEventListener("click", async () => {
+    if (!selectedFile) return;
+    const btn = document.getElementById("btn-process");
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý…';
+    document.getElementById("result-area").style.display = "none";
+    imgProgress(true, 15, "Đang tải ảnh lên…");
+
+    const ticker = animateBar("img-fill", "img-label", 75, 400, "Đang phân tích ảnh…");
+    const fd = new FormData();
+    fd.append("file", selectedFile);
+    try {
+        const resp = await fetch("/api/detect/image/", { method:"POST", headers:{"X-CSRFToken":CSRF}, body:fd });
+        clearInterval(ticker);
+        imgProgress(true, 100, "Hoàn tất!");
+        const data = await resp.json();
+        await delay(350); imgProgress(false);
+        if (data.status === "success") showResult(data);
+        else alert("Lỗi: " + (data.message || "?"));
+    } catch(e) {
+        clearInterval(ticker); imgProgress(false);
+        alert("Lỗi kết nối: " + e.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-search"></i> Execute AI Inspection';
+    }
+});
+
+function imgProgress(show, pct=0, label="") {
+    const w = document.getElementById("img-progress");
+    w.classList.toggle("show", show);
+    document.getElementById("img-fill").style.width  = pct + "%";
+    document.getElementById("img-label").textContent = label;
+}
+
+// ═══════════════════════════════════════════════════════════
+// ── VIDEO / CAMERA TAB ─────────────────────────────────────
+// ═══════════════════════════════════════════════════════════
+let stream       = null;
+let autoTimer    = null;
+let sessionLogs  = [];      // accumulate logs trong phiên camera
+let fpsTracker   = { count: 0, last: performance.now() };
+let scanRunning  = false;   // prevent overlapping scans
+
+const camFeed    = document.getElementById("camera-feed");
+const camCanvas  = document.getElementById("camera-canvas");
+const ctx        = camCanvas.getContext("2d");
+
+// Bật camera
+document.getElementById("btn-cam-start").addEventListener("click", async () => {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        camFeed.srcObject = stream;
+        await camFeed.play();
+
+        document.getElementById("cam-placeholder").style.display = "none";
+        document.getElementById("live-badge").classList.add("show");
+        document.getElementById("cam-stats").classList.add("show");
+        document.getElementById("btn-cam-start").disabled = true;
+        document.getElementById("btn-cam-stop").disabled  = false;
+        document.getElementById("btn-snap").disabled      = false;
+        document.getElementById("btn-report").disabled    = false;
+
+        sessionLogs = [];
+        startAutoScan();
+    } catch(e) {
+        alert("Không thể mở camera: " + e.message);
+    }
+});
+
+// Tắt camera
+document.getElementById("btn-cam-stop").addEventListener("click", stopCamera);
+
+function stopCamera() {
+    stopAutoScan();
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    camFeed.srcObject = null;
+    ctx.clearRect(0, 0, camCanvas.width, camCanvas.height);
+
+    document.getElementById("cam-placeholder").style.display = "flex";
+    document.getElementById("live-badge").classList.remove("show");
+    document.getElementById("cam-stats").classList.remove("show");
+    document.getElementById("btn-cam-start").disabled = false;
+    document.getElementById("btn-cam-stop").disabled  = true;
+    document.getElementById("btn-snap").disabled      = true;
+}
+
+// Chụp & Quét thủ công
+document.getElementById("btn-snap").addEventListener("click", () => captureAndScan());
+
+// Interval selector
+document.getElementById("auto-interval").addEventListener("change", () => {
+    if (stream) startAutoScan(); // restart với interval mới
+});
+
+function startAutoScan() {
+    stopAutoScan();
+    const ms = parseInt(document.getElementById("auto-interval").value);
+    if (ms === 0) {
+        document.getElementById("auto-status").textContent = "— thủ công";
+        return;
+    }
+    document.getElementById("auto-status").textContent = `(quét tự động mỗi ${ms/1000}s)`;
+    autoTimer = setInterval(() => captureAndScan(), ms);
+}
+
+function stopAutoScan() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    document.getElementById("auto-status").textContent = "";
+}
+
+// ── Chụp 1 frame → gửi lên server → vẽ bbox + log ──
+async function captureAndScan() {
+    if (scanRunning || !stream) return;
+    scanRunning = true;
+
+    // Resize canvas khớp video
+    const vw = camFeed.videoWidth, vh = camFeed.videoHeight;
+    if (!vw || !vh) { scanRunning = false; return; }
+    camCanvas.width  = vw;
+    camCanvas.height = vh;
+
+    // Chụp frame hiện tại
+    const snapCanvas = document.createElement("canvas");
+    snapCanvas.width = vw; snapCanvas.height = vh;
+    const sc = snapCanvas.getContext("2d");
+    sc.drawImage(camFeed, 0, 0, vw, vh);
+
+    // Blob → FormData
+    const blob = await new Promise(r => snapCanvas.toBlob(r, "image/jpeg", 0.85));
+    const fd = new FormData();
+    fd.append("file", blob, "frame.jpg");
+
+    try {
+        const resp = await fetch("/api/detect/image/", {
+            method: "POST",
+            headers: { "X-CSRFToken": CSRF },
+            body: fd,
+        });
+        const data = await resp.json();
+
+        if (data.status === "success") {
+            // Vẽ kết quả (ảnh đã annotate) lên canvas overlay
+            const img = new Image();
+            img.onload = () => {
+                ctx.clearRect(0, 0, camCanvas.width, camCanvas.height);
+                ctx.drawImage(img, 0, 0, camCanvas.width, camCanvas.height);
+            };
+            img.src = data.file_url + "?t=" + Date.now();
+
+            // Ghi log
+            const ts = new Date().toLocaleTimeString("vi-VN");
+            const isPass = data.final_status === "PASS";
+            appendLog(ts, data.total_objects, data.total_errors, isPass);
+
+            // Tích lũy logs cho báo cáo cuối
+            sessionLogs.push({
+                time: ts,
+                total_objects: data.total_objects,
+                total_errors:  data.total_errors,
+                final_status:  data.final_status,
+                analysis:      data.analysis,
+                file_url:      data.file_url,
+            });
+
+            // Cập nhật stat overlay
+            updateFPS();
+            document.getElementById("stat-obj").textContent =
+                data.total_objects + " obj" + (data.total_errors > 0 ? ` | ${data.total_errors} lỗi` : "");
+        }
+    } catch(e) {
+        appendLog(new Date().toLocaleTimeString("vi-VN"), 0, 0, false, "Lỗi: " + e.message);
+    } finally {
+        scanRunning = false;
+    }
+}
+
+// Xuất báo cáo phiên
+document.getElementById("btn-report").addEventListener("click", () => {
+    if (sessionLogs.length === 0) {
+        alert("Chưa có dữ liệu quét nào trong phiên này.");
+        return;
+    }
+    stopCamera();
+
+    // Lấy frame cuối cùng có lỗi, hoặc frame cuối cùng
+    const last = sessionLogs.find(l => l.final_status === "FAIL") || sessionLogs[sessionLogs.length - 1];
+
+    const totalObj = sessionLogs.reduce((a, l) => a + l.total_objects, 0);
+    const totalErr = sessionLogs.reduce((a, l) => a + l.total_errors, 0);
+    const passCount= sessionLogs.filter(l => l.final_status === "PASS").length;
+    const failCount= sessionLogs.filter(l => l.final_status === "FAIL").length;
+
+    const summary = {
+        status:        failCount > 0 ? "FAIL" : "PASS",
+        total_objects: totalObj,
+        total_errors:  totalErr,
+        analysis:
+    `=== CAMERA INSPECTION SESSION REPORT ===\n` +
+    `Total Scan Events      : ${sessionLogs.length}\n` +
+    `Total Samples Detected : ${totalObj}\n` +
+    `PASS Inspections       : ${passCount}\n` +
+    `FAIL Inspections       : ${failCount}\n` +
+    `Defect Rate            : ${totalObj > 0 ? ((totalErr/totalObj)*100).toFixed(2) : 0}%\n\n` +
+    (failCount > 0
+        ? "⚠️ RECOMMENDATION: Defective samples were detected during this inspection session. Immediate production line verification is recommended."
+        : "✅ QUALITY STATUS: All inspected samples passed quality requirements."),
+        file_url:      last.file_url,
+        is_video:      false,
+    };
+
+    showResult(summary);
+});
+
+// ── Live log ──
+function appendLog(ts, obj, err, pass, extra) {
+    const log = document.getElementById("live-log");
+    if (log.querySelector("span[style]")) log.innerHTML = ""; // xoá placeholder
+
+    const line = document.createElement("div");
+    const cls  = extra ? "log-err" : (pass ? "log-ok" : "log-err");
+    line.innerHTML =
+        `<span class="log-ts">${ts}</span>` +
+        `<span class="${cls}">` +
+        (extra || `${pass ? "✔" : "✖"} ${obj} sample | ${err} defect | ${pass ? "PASS" : "FAIL"}`) +
+        `</span>`;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+}
+
+function updateFPS() {
+    fpsTracker.count++;
+    const now = performance.now();
+    const diff = (now - fpsTracker.last) / 1000;
+    if (diff >= 1) {
+        document.getElementById("stat-fps").textContent = Math.round(fpsTracker.count / diff) + " FPS";
+        fpsTracker.count = 0;
+        fpsTracker.last  = now;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESULT DISPLAY (shared)
+// ═══════════════════════════════════════════════════════════
+function showResult(data) {
+    const area  = document.getElementById("result-area");
+    const img   = document.getElementById("res-img");
+    img.src = data.file_url + "?t=" + Date.now();
+
+    const isPass = data.status === "PASS" || data.final_status === "PASS";
+    document.getElementById("stat-pills").innerHTML =
+        `<span class="stat-pill ${isPass ? "pass":"fail"}">
+            <i class="fas fa-${isPass?"check":"times"}-circle"></i> ${isPass?"PASS":"FAIL"}
+         </span>
+         <span class="stat-pill info"><i class="fas fa-boxes"></i> ${data.total_objects} mẫu</span>
+         <span class="stat-pill ${data.total_errors > 0 ? "fail":"pass"}">
+            <i class="fas fa-exclamation-triangle"></i> ${data.total_errors} lỗi
+         </span>`;
+
+    document.getElementById("gemini-text").textContent = data.analysis;
+    area.style.display = "block";
+    area.scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function formatBytes(b) {
+    if (b < 1024)    return b + " B";
+    if (b < 1048576) return (b/1024).toFixed(1) + " KB";
+    return (b/1048576).toFixed(1) + " MB";
+}
+const delay = ms => new Promise(r => setTimeout(r, ms));
+
+function animateBar(fillId, labelId, ceiling, interval, labelText) {
+    let pct = 15;
+    return setInterval(() => {
+        pct = Math.min(ceiling, pct + Math.random() * 6 + 2);
+        document.getElementById(fillId).style.width  = pct + "%";
+        document.getElementById(labelId).textContent = labelText + ` (${Math.round(pct)}%)`;
+    }, interval);
+}
+</script>
+
 </body>
 </html>

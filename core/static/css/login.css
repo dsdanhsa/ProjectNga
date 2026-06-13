@@ -1,119 +1,103 @@
+/* login.css - Light Theme with Diamond Blue */
 :root {
-    --primary: #f39c12;
-    --dark: #0a0a0a;
-    --rgb-speed: 3s;
-}
-
-@keyframes rgb-shadow {
-    0% { box-shadow: 0 0 15px #ff0000; border-color: #ff0000; }
-    33% { box-shadow: 0 0 15px #00ff00; border-color: #00ff00; }
-    66% { box-shadow: 0 0 15px #0000ff; border-color: #0000ff; }
-    100% { box-shadow: 0 0 15px #ff0000; border-color: #ff0000; }
-}
-
-@keyframes rubber-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+    --diamond-blue: #e0faff;
+    --accent-blue: #0284c7;
+    --bg-main: #f8fafc;
 }
 
 body.rubber-theme {
-    background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
-    min-height: 100vh; /* Chuyển từ height sang min-height để không bị cắt form */
+    background: var(--bg-main);
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     margin: 0;
-    padding: 30px 15px; /* Thêm padding để an toàn trên mobile */
+    padding: 20px;
     box-sizing: border-box;
-    font-family: 'Segoe UI', sans-serif;
-    /* Xóa overflow: hidden; ở đây */
+    font-family: 'Inter', sans-serif;
+    color: #334155;
 }
 
 .rubber-card {
-    background: rgba(25, 25, 25, 0.95);
+    background: #ffffff;
     padding: 40px;
     border-radius: 20px;
-    width: 380px;
+    width: 100%;
+    max-width: 400px;
     text-align: center;
-    border: 2px solid var(--primary);
-    animation: rgb-shadow var(--rgb-speed) infinite linear, rubber-float 4s ease-in-out infinite;
-    backdrop-filter: blur(10px);
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    animation: fade-in-up 0.6s ease-out forwards;
 }
 
-.register-card {
-    width: 450px; /* Rộng hơn một chút để chứa form đăng ký */
-    max-width: 100%;
+.register-card { max-width: 450px; }
+
+@keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .rubber-logo {
-    background: var(--primary);
-    width: 70px; height: 70px;
-    margin: 0 auto 15px;
-    line-height: 70px;
-    font-size: 35px;
+    background: var(--diamond-blue);
+    color: var(--accent-blue);
+    width: 65px; height: 65px;
+    margin: 0 auto 20px;
+    line-height: 65px;
+    font-size: 30px;
     font-weight: 900;
-    border-radius: 12px;
-    transition: 0.3s;
+    border-radius: 16px;
+    border: 2px solid var(--accent-blue);
 }
 
-.rubber-card:hover .rubber-logo {
-    transform: scale(1.2) rotate(360deg);
-    border-radius: 50%;
-}
-
-h1 { color: white; letter-spacing: 2px; margin: 10px 0; font-size: 24px; }
-p { color: #666; font-size: 14px; margin-bottom: 30px; }
+h1 { color: var(--accent-blue); letter-spacing: 1px; margin: 0 0 10px; font-size: 26px; font-weight: 800; }
+p { color: #64748b; font-size: 14px; margin-bottom: 30px; }
 
 .input-group { text-align: left; margin-bottom: 20px; }
-.input-group label { color: var(--primary); font-size: 12px; font-weight: bold; text-transform: uppercase; }
+.input-group label {
+    color: var(--accent-blue);
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
 
-/* Áp dụng cho cả input Django tự sinh */
 .input-group input[type="text"],
 .input-group input[type="password"],
 .input-group input[type="email"] {
     width: 100%;
-    padding: 12px;
-    background: #111;
-    border: 1px solid #333;
-    border-radius: 8px;
-    color: white;
-    margin-top: 5px;
-    transition: 0.3s;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    color: #0f172a;
+    margin-top: 8px;
+    transition: all 0.3s ease;
     box-sizing: border-box;
+    font-size: 15px;
 }
 
 .input-group input:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 10px rgba(243, 156, 18, 0.5);
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 4px var(--diamond-blue);
     outline: none;
-}
-
-.input-group ul {
-    color: #666;
-    font-size: 11px;
-    padding-left: 15px;
-    margin-top: 5px;
 }
 
 .btn-stretch {
     width: 100%;
-    padding: 15px;
-    background: var(--primary);
+    padding: 16px;
+    background: var(--accent-blue);
+    color: white;
     border: none;
-    border-radius: 8px;
-    font-weight: 900;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 16px;
     cursor: pointer;
-    transition: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    margin-top: 10px;
+    transition: all 0.2s ease;
+    margin-top: 15px;
 }
 
-.btn-stretch:hover {
-    transform: scaleX(1.1) scaleY(0.9);
-    background: #ffae00;
-    box-shadow: 0 0 20px var(--primary);
-}
+.btn-stretch:hover { background: #0369a1; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); }
 
-.error-text { color: #ff4757; font-size: 13px; margin: 10px 0; }
-.help-text { display: block; color: #555; font-size: 11px; margin-top: 5px; line-height: 1.2; }
-.footer-link { color: #888; margin-top: 20px; font-size: 13px; }
-.footer-link a { color: var(--primary); text-decoration: none; font-weight: bold; }
+.error-text { color: #ef4444; font-size: 13px; margin: 10px 0; background: #fef2f2; padding: 10px; border-radius: 8px; }
+.help-text { color: #64748b; font-size: 12px; margin-top: 8px; display: block; }
+.footer-link { color: #64748b; margin-top: 25px; font-size: 14px; }
+.footer-link a { color: var(--accent-blue); text-decoration: none; font-weight: 700; transition: 0.2s; }
+.footer-link a:hover { text-decoration: underline; }

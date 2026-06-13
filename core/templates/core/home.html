@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Dashboard - Nga Rubber AI</title>
@@ -9,119 +9,167 @@
 </head>
 <body class="dashboard">
 
+    {% csrf_token %}
+
     <aside class="sidebar">
         <div class="sidebar-header">
             <div class="mini-logo">N</div>
             <span>NGA RUBBER</span>
         </div>
         <nav class="menu">
-            <a href="{% url 'home' %}" class="nav-item active"><i class="fas fa-chart-line"></i> Tổng quan</a>
-            <a href="{% url 'ai_detect_page' %}" class="nav-item"><i class="fas fa-robot"></i> Image Detect</a>
+            <a href="{% url 'home' %}" class="nav-item active"><i class="fas fa-chart-line"></i> Overview</a>
+            <a href="{% url 'ai_detect_page' %}" class="nav-item"><i class="fas fa-robot"></i> AI Detect</a>
         </nav>
         <div class="sidebar-footer">
-            <a href="{% url 'logout' %}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+            <a href="{% url 'logout' %}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
         </div>
     </aside>
 
     <main class="content-area">
         <div class="top-bar">
-            <h2>Dashboard Phân Tích Tổng Quan</h2>
-            <div class="user-profile"><span>Chào, {{ user.username }}</span></div>
+            <h2>QA Analytics Dashboard</h2>
+            <div class="user-profile"><span>Welcome, {{ user.username }}</span></div>
         </div>
 
+        <!-- ── Stat cards ── -->
         <div class="grid-stats">
             <div class="card pulse">
-                <p>Tổng lượt scan</p>
-                <h3>{{ total_scan }} <small>lần</small></h3>
+                <p>Total Scans</p>
+                <h3>{{ total_scan }} <small>times</small></h3>
             </div>
             <div class="card">
-                <p>Hệ thống PASS</p>
-                <h3 style="color: #2ed573;">{{ total_pass }} <small>mẫu</small></h3>
+                <p>System PASS</p>
+                <h3 style="color:#2ed573;">{{ total_pass }} <small>samples</small></h3>
             </div>
             <div class="card">
-                <p>Hệ thống FAIL</p>
-                <h3 style="color: #ff4757;">{{ total_fail }} <small>mẫu</small></h3>
+                <p>System FAIL</p>
+                <h3 style="color:#ff4757;">{{ total_fail }} <small>samples</small></h3>
             </div>
         </div>
 
         <div class="data-section">
             <div class="table-container">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                    <h3 style="margin: 0;"><i class="fas fa-history"></i> Lịch sử QA gần đây</h3>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                    <h3 style="margin:0;"><i class="fas fa-history"></i> Recent QA History</h3>
                 </div>
 
+                <!-- ── Filters ── -->
                 <div class="table-header">
                     <div class="filter-group">
                         <div class="input-date-wrapper">
-                            <label>Từ ngày</label>
+                            <label>From Date</label>
                             <input type="date" id="filter-start-date" class="date-input">
                         </div>
                         <div class="input-date-wrapper">
-                            <label>Đến ngày</label>
+                            <label>To Date</label>
                             <input type="date" id="filter-end-date" class="date-input">
                         </div>
                         <div class="input-date-wrapper">
-                            <label>Kết quả</label>
+                            <label>Result</label>
                             <select id="filter-result" class="date-input">
-                                <option value="ALL">Tất cả</option>
+                                <option value="ALL">All</option>
                                 <option value="PASS">PASS</option>
                                 <option value="FAIL">FAIL</option>
                             </select>
                         </div>
                         <div class="input-date-wrapper">
-                            <label>Số lỗi (Tối đa)</label>
-                            <input type="number" id="filter-errors" class="date-input" min="0" placeholder="VD: 5">
+                            <label>Max Defects</label>
+                            <input type="number" id="filter-errors" class="date-input" min="0" placeholder="e.g. 5">
                         </div>
                         <div class="input-date-wrapper">
-                            <label>Tin cậy (Tối thiểu %)</label>
-                            <input type="number" id="filter-confidence" class="date-input" min="0" max="100" placeholder="VD: 80">
+                            <label>Min Confidence (%)</label>
+                            <input type="number" id="filter-confidence" class="date-input" min="0" max="100" placeholder="e.g. 80">
                         </div>
-                        <button type="button" id="btn-filter" class="btn-search"><i class="fas fa-filter"></i> Lọc</button>
+                        <button type="button" id="btn-filter" class="btn-search">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
                     </div>
                 </div>
 
-                <div style="overflow-x: auto;">
-                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <!-- ── Toolbar ── -->
+                <div id="export-toolbar" style="
+                    display:flex;align-items:center;gap:12px;
+                    margin-bottom:12px;padding:10px 14px;
+                    background:#1a1a2e;border:1px solid #333;border-radius:8px;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;">
+                        <input type="checkbox" id="chk-select-all" style="width:16px;height:16px;cursor:pointer;">
+                        <span style="color:#ccc;font-size:13px;">Select All</span>
+                    </label>
+                    <span id="selected-count" style="color:#aaa;font-size:13px;">0 selected</span>
+                    <button id="btn-export-excel" style="
+                        margin-left:auto;padding:7px 18px;
+                        background:#27ae60;color:#fff;
+                        border:none;border-radius:6px;
+                        font-weight:bold;cursor:pointer;font-size:13px;
+                        display:flex;align-items:center;gap:6px;">
+                        <i class="fas fa-file-excel"></i> Export Excel
+                    </button>
+                </div>
+
+                <!-- ── Table ── -->
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;text-align:left;">
                         <thead>
-                            <tr style="border-bottom: 2px solid #333; color: var(--accent);">
-                                <th style="padding: 12px;">Định dạng</th>
-                                <th style="padding: 12px;">Kết quả</th>
-                                <th style="padding: 12px;">Số lỗi</th>
-                                <th style="padding: 12px;">Độ tin cậy</th>
-                                <th style="padding: 12px;">Thời gian quét</th>
+                            <tr style="border-bottom:2px solid #333;color:var(--accent);">
+                                <th style="padding:12px;width:40px;"></th>
+                                <th style="padding:12px;">Product ID</th>
+                                <th style="padding:12px;">Format</th>
+                                <th style="padding:12px;">Result</th>
+                                <th style="padding:12px;">Defects</th>
+                                <th style="padding:12px;">Confidence</th>
+                                <th style="padding:12px;">Scan Time</th>
                             </tr>
                         </thead>
                         <tbody id="history-table-body">
                             {% for item in history %}
                             <tr class="data-row"
+                                data-id="{{ item.id }}"
+                                data-product-id="{{ item.product_id }}"
                                 data-date="{{ item.created_at|date:'Y-m-d' }}"
                                 data-result="{{ item.final_status }}"
                                 data-errors="{{ item.total_errors }}"
                                 data-confidence="{{ item.confidence }}"
-                                style="border-bottom: 1px solid #222;">
-                                <td style="padding: 12px;">{{ item.file_type|upper }}</td>
-                                <td style="padding: 12px;">
+                                data-filetype="{{ item.file_type|upper }}"
+                                data-time="{{ item.created_at|date:'H:i:s d/m/Y' }}"
+                                data-label-yolo="{{ item.label_yolo }}"
+                                data-label-ml="{{ item.label_ml }}"
+                                data-total-objects="{{ item.total_objects }}"
+                                data-defect-rate="{{ item.defect_rate }}"
+                                style="border-bottom:1px solid #222;">
+                                <td style="padding:12px;">
+                                    <input type="checkbox" class="row-checkbox"
+                                           style="width:16px;height:16px;cursor:pointer;">
+                                </td>
+                                <!-- product_id hiển thị; db id ẩn trong data-id -->
+                                <td style="padding:12px;color:#f39c12;font-weight:700;">
+                                    #{{ item.product_id }}
+                                </td>
+                                <td style="padding:12px;">{{ item.file_type|upper }}</td>
+                                <td style="padding:12px;">
                                     {% if item.final_status == "PASS" %}
-                                        <span style="color: #2ed573; font-weight: bold;">PASS</span>
+                                        <span style="color:#2ed573;font-weight:bold;">PASS</span>
                                     {% else %}
-                                        <span style="color: #ff4757; font-weight: bold;">FAIL</span>
+                                        <span style="color:#ff4757;font-weight:bold;">FAIL</span>
                                     {% endif %}
                                 </td>
-                                <td style="padding: 12px; color: #ff4757;">{{ item.total_errors }} lỗi</td>
-                                <td style="padding: 12px;">{{ item.confidence }}%</td>
-                                <td style="padding: 12px; color: #aaa;">{{ item.created_at|date:"H:i:s d/m/Y" }}</td>
+                                <td style="padding:12px;color:#ff4757;">{{ item.total_errors }} defect(s)</td>
+                                <td style="padding:12px;">{{ item.confidence }}%</td>
+                                <td style="padding:12px;color:#aaa;">{{ item.created_at|date:"H:i:s d/m/Y" }}</td>
                             </tr>
                             {% empty %}
-                            <tr id="empty-row"><td colspan="5" style="padding: 20px; text-align: center;">Chưa có dữ liệu</td></tr>
+                            <tr id="empty-row">
+                                <td colspan="7" style="padding:20px;text-align:center;">No data available</td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+
             </div>
         </div>
     </main>
 
     <script src="{% static 'js/scripts.js' %}"></script>
-
 </body>
 </html>
